@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Scorely Admin</title>
+<style>
+:root{--green:#0E5A3C;--deep:#0A3D28;--gold:#F2B705;--paper:#F6F8F4;--ink:#17251E;--mist:#E3ECE5;--line:#D3DFD6;--coral:#E4572E;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.5;padding-bottom:80px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{width:min(960px,100% - 24px);margin-inline:auto}
+header{background:var(--deep);color:#fff;position:sticky;top:0;z-index:10}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;flex-wrap:wrap;padding:8px 0}
+.brand{font:700 1.3rem var(--serif)} .brand span{color:var(--gold)}
+.status{font-size:.8rem;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.15)}
+.status.dirty{background:var(--gold);color:#2B2100;font-weight:700}
+.btn{font:600 .92rem var(--sans);padding:10px 16px;border-radius:10px;border:2px solid transparent;cursor:pointer;background:#fff;color:var(--green);border-color:var(--line);text-decoration:none;display:inline-block}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.gold{background:var(--gold);color:#2B2100;border-color:var(--gold)}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.red{color:var(--coral);border-color:var(--coral)}
+.btn.sm{padding:6px 10px;font-size:.82rem}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+details.panel summary{cursor:pointer;font-weight:700}
+details.panel[open] summary{margin-bottom:10px}
+.fields{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:grid;gap:4px;font-size:.85rem;font-weight:600;color:#3C4F44}
+input,select,textarea{font:1rem var(--sans);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:130px;resize:vertical;font-size:.9rem}
+.hint{font-weight:400;color:#5A6D62;font-size:.8rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.bar input,.bar select{width:auto;flex:1;min-width:140px}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.item h3{font:700 1.02rem var(--serif)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;font-size:.78rem}
+.tag{padding:2px 9px;border-radius:999px;background:var(--mist);font-weight:600}
+.tag.exam{background:#DDEEE4} .tag.bundle{background:#FFF0BF} .tag.ebook{background:#EBD9E6}
+.prices{font-size:.95rem} .prices b{color:var(--green);font-size:1.1rem} .prices s{color:#8A998F;margin-left:6px}
+.link{font-size:.8rem;color:#5A6D62;word-break:break-all}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.login{max-width:400px;margin:48px auto 0}
+.login h1{font:700 1.5rem var(--serif);margin-bottom:4px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh;margin:auto}
+dialog::backdrop{background:rgba(10,30,20,.6)}
+.dlg{padding:18px;display:grid;gap:12px}
+.dlg h2{font:700 1.3rem var(--serif)}
+.err{color:var(--coral);font-size:.85rem;min-height:1.2em}
+.notice{background:#FFF6D6;border:1px solid #F0DC8A;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:999px;font-size:.9rem;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.empty{text-align:center;color:#5A6D62;padding:30px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">Score<span>ly</span> Admin</div>
+    <span class="status" id="status" hidden>Live</span>
+    <button class="btn gold" id="publish" type="button" hidden>Publish changes</button>
+  </div>
+</header>
+
+<!-- sign in -->
+<main class="wrap login panel" id="login" hidden>
+  <h1>Sign in</h1>
+  <p class="hint" style="margin-bottom:12px">Admin access for the Scorely store.</p>
+  <div class="fields">
+    <label>Email<input id="lEmail" type="email" autocomplete="username" inputmode="email"></label>
+    <label>Password<input id="lPass" type="password" autocomplete="current-password"></label>
+    <p class="err" id="lErr" role="alert"></p>
+    <button class="btn green" id="lGo" type="button">Sign in</button>
+    <button class="btn" id="lForgot" type="button">Forgot password</button>
+  </div>
+</main>
+
+<!-- not configured -->
+<main class="wrap panel" id="nocfg" hidden>
+  <h2 style="font:700 1.2rem var(--serif)">Firebase is not set up yet</h2>
+  <p style="margin-top:8px">Open <b>firebase-config.js</b>, paste your Firebase settings, and upload it again. The steps are in README.md.</p>
+</main>
+
+<!-- app -->
+<main class="wrap" id="app" hidden>
+
+  <p class="notice" id="seedNote" hidden>Nothing is published yet. Edit the sample products, then tap <b>Publish changes</b> to put them live.</p>
+
+  <details class="panel">
+    <summary>Store settings</summary>
+    <div class="fields">
+      <label>Selar store link<input id="sStore" placeholder="https://selar.co/yourstore"></label>
+      <div class="two">
+        <label>WhatsApp number <span class="hint">country code first, no +</span><input id="sWa" inputmode="numeric" placeholder="2348012345678"></label>
+        <label>Currency symbol<input id="sCur" maxlength="3"></label>
+      </div>
+    </div>
+  </details>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search products" aria-label="Search products">
+    <select id="ft" aria-label="Filter by type">
+      <option value="all">All types</option><option value="exam">Exam prep</option><option value="bundle">Bundles</option><option value="ebook">Ebooks</option>
+    </select>
+  </div>
+  <div class="bar">
+    <button class="btn green" id="add" type="button">+ Add product</button>
+    <button class="btn" id="bulk" type="button">Bulk add</button>
+    <button class="btn" id="backup" type="button">Download backup</button>
+    <button class="btn" id="imp" type="button">Import backup</button>
+    <button class="btn red" id="reset" type="button">Discard draft</button>
+    <a class="btn" id="viewSite" href="#" target="_blank" rel="noopener" hidden>View site</a>
+    <button class="btn" id="out" type="button">Sign out</button>
+    <input id="file" type="file" accept=".js,.json" hidden>
+  </div>
+  <p class="hint" style="margin-top:10px">Edits are saved as a draft in this browser. Nothing changes on the live site until you tap Publish changes.</p>
+
+  <p class="hint" id="count" style="margin-top:10px"></p>
+  <div class="list" id="list"></div>
+</main>
+
+<!-- edit dialog -->
+<dialog id="dlg">
+  <div class="dlg">
+    <h2 id="dTitle">Product</h2>
+    <div class="fields">
+      <label>Title<input id="fTitle" placeholder="JAMB Physics Past Questions and Answers"></label>
+      <div class="two">
+        <label>Type
+          <select id="fType"><option value="exam">Exam prep PDF</option><option value="bundle">Bundle</option><option value="ebook">Ebook</option></select>
+        </label>
+        <label>Exam
+          <select id="fExam"><option value="JAMB">JAMB</option><option value="WAEC">WAEC</option><option value="">None</option></select>
+        </label>
+      </div>
+      <label>Subject or category<input id="fSub" list="subjects" placeholder="Physics"></label>
+      <datalist id="subjects"></datalist>
+      <div class="two">
+        <label>Price<input id="fPrice" type="number" inputmode="numeric" min="0"></label>
+        <label>Old price <span class="hint">shown struck through</span><input id="fOld" type="number" inputmode="numeric" min="0"></label>
+      </div>
+      <label>Short description<input id="fPages" placeholder="Questions, answers and explanations"></label>
+      <label>Cover image <span class="hint">optional. A link starting with https, or a file path like images/jamb-physics.jpg</span><input id="fImage" placeholder="https://... or images/jamb-physics.jpg"></label>
+      <img id="imgPrev" alt="Cover preview" style="display:none;max-height:130px;max-width:100%;border-radius:8px;border:1px solid var(--line);object-fit:contain;justify-self:start">
+      <label>Selar link<input id="fLink" type="url" placeholder="https://selar.co/yourstore/product"></label>
+      <label>Product ID <span class="hint">Sample and preview files use this name, for example previews/<span id="idEx">id</span>-1.jpg</span><input id="fId"></label>
+      <p class="hint" id="disc"></p>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+    <div class="row">
+      <button class="btn green" id="save" type="button">Save product</button>
+      <button class="btn" id="cancel" type="button">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- bulk dialog -->
+<dialog id="bdlg">
+  <div class="dlg">
+    <h2>Bulk add</h2>
+    <p class="hint">One product per line, separated by <b>|</b>. Type is exam, bundle or ebook. Leave Exam empty for ebooks.</p>
+    <p class="hint"><code>Title | Type | Exam | Subject | Price | Old price | Selar link</code></p>
+    <textarea id="bText" placeholder="WAEC Literature Past Questions | exam | WAEC | Literature | 1500 | 2500 | https://selar.co/yourstore/waec-lit"></textarea>
+    <p class="err" id="bErr" role="alert"></p>
+    <div class="row">
+      <button class="btn green" id="bGo" type="button">Add all</button>
+      <button class="btn" id="bCancel" type="button">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="firebase-config.js"></script>
+<script src="products.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore, doc, getDoc, setDoc, serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EMPTY = {store:"",whatsapp:"",currency:"\u20A6",products:[]};
+const core = o => ({store:o.store||"",whatsapp:o.whatsapp||"",currency:o.currency||"\u20A6",products:Array.isArray(o.products)?o.products:[]});
+
+let data = clone(EMPTY), published = clone(EMPTY), loadFailed = false, draftKey = "", editing = null;
+let ref = null, auth = null;
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("show"),3000); }
+const money = n => (data.currency||"") + Number(n).toLocaleString();
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60) || "product";
+function uniqueId(base, ignoreIndex){ let id=base, n=2; while(data.products.some((p,i)=>p.id===id&&i!==ignoreIndex)) id=base+"-"+n++; return id; }
+
+/* ---------- Firebase setup ---------- */
+const cfg = window.FIREBASE_CONFIG;
+const configured = cfg && cfg.apiKey && !String(cfg.apiKey).startsWith("PASTE");
+const siteUrl = window.SCORELY_SITE_URL;
+const siteBase = (siteUrl && !String(siteUrl).startsWith("PASTE")) ? String(siteUrl).replace(/\/$/,"") : "";
+if(siteUrl && !String(siteUrl).startsWith("PASTE")){ $("viewSite").href = siteUrl; $("viewSite").hidden = false; }
+if(!configured){ $("nocfg").hidden = false; }
+else{
+  const app = initializeApp(cfg);
+  auth = getAuth(app);
+  ref = doc(getFirestore(app), "catalog", "main");
+  onAuthStateChanged(auth, user => user ? enter(user) : leave());
+}
+
+function leave(){ $("login").hidden=false; $("app").hidden=true; $("publish").hidden=true; $("status").hidden=true; }
+
+async function enter(user){
+  $("login").hidden = true; $("app").hidden = false; $("publish").hidden = false; $("status").hidden = false;
+  draftKey = "scorely-admin-draft-" + user.uid;
+  let seeded = false; loadFailed = false;
+  try{
+    const snap = await getDoc(ref);
+    if(snap.exists()){ published = core(snap.data()); }
+    else { published = clone(EMPTY); seeded = true; }
+  }catch(e){ loadFailed = true; published = clone(EMPTY); toast("Could not load live products. Publishing is turned off. Refresh to try again."); }
+  let draft = null;
+  try{ const d = localStorage.getItem(draftKey); if(d) draft = core(JSON.parse(d)); }catch(e){}
+  if(draft && JSON.stringify(draft) !== JSON.stringify(published)){ data = draft; toast("Your unpublished draft was restored"); }
+  else if(seeded){ data = core(window.SCORELY || EMPTY); data = clone(data); }
+  else data = clone(published);
+  $("seedNote").hidden = !seeded;
+  loadSettings(); render();
+}
+
+/* ---------- sign in ---------- */
+async function login(){
+  $("lErr").textContent = "";
+  try{ await signInWithEmailAndPassword(auth, $("lEmail").value.trim(), $("lPass").value); $("lPass").value=""; }
+  catch(e){
+    const bad = ["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"];
+    $("lErr").textContent = bad.includes(e.code) ? "Wrong email or password." : e.code==="auth/too-many-requests" ? "Too many tries. Wait a few minutes." : "Could not sign in. " + (e.code||"");
+  }
+}
+$("lGo").onclick = login;
+$("lPass").addEventListener("keydown", e=>{ if(e.key==="Enter") login(); });
+$("lForgot").onclick = async ()=>{
+  const em = $("lEmail").value.trim();
+  if(!em){ $("lErr").textContent = "Type your email first."; return; }
+  try{ await sendPasswordResetEmail(auth, em); $("lErr").textContent = "If that account exists, a reset email is on its way."; }
+  catch(e){ $("lErr").textContent = "Could not send the reset email."; }
+};
+$("out").onclick = ()=>signOut(auth);
+
+/* ---------- draft + status ---------- */
+function persist(){
+  try{ localStorage.setItem(draftKey, JSON.stringify(core(data))); }catch(e){}
+  renderStatus();
+}
+function isDirty(){ return JSON.stringify(core(data)) !== JSON.stringify(core(published)); }
+function renderStatus(){
+  const d = isDirty();
+  $("status").textContent = d ? "Unpublished changes" : "Live";
+  $("status").classList.toggle("dirty", d);
+  $("publish").disabled = !d || loadFailed;
+}
+
+$("publish").onclick = async ()=>{
+  if(loadFailed){ toast("Refresh the page first, so live products can load."); return; }
+  const btn = $("publish"); btn.disabled = true; btn.textContent = "Publishing...";
+  try{
+    await setDoc(ref, {...core(data), updatedAt: serverTimestamp()});
+    published = clone(core(data));
+    try{ localStorage.removeItem(draftKey); }catch(e){}
+    $("seedNote").hidden = true;
+    toast("Published. Your site is updated.");
+  }catch(e){
+    toast(e.code==="permission-denied" ? "Not allowed. Check your admin ID in the Firestore rules." : "Could not publish. Check your connection and try again.");
+  }
+  btn.textContent = "Publish changes"; renderStatus();
+};
+
+/* ---------- settings ---------- */
+function loadSettings(){ $("sStore").value=data.store||""; $("sWa").value=data.whatsapp||""; $("sCur").value=data.currency||""; }
+["sStore","sWa","sCur"].forEach(id=>$(id).addEventListener("input",()=>{
+  data.store=$("sStore").value.trim(); data.whatsapp=$("sWa").value.replace(/\D/g,""); data.currency=$("sCur").value;
+  persist();
+}));
+
+/* ---------- list ---------- */
+function render(){
+  const q = $("q").value.trim().toLowerCase(), ft = $("ft").value;
+  const rows = data.products.map((p,i)=>({p,i})).filter(({p})=>
+    (ft==="all"||p.type===ft) && (!q || (p.title+" "+p.subject+" "+p.exam).toLowerCase().includes(q)));
+  $("count").textContent = `${rows.length} of ${data.products.length} products`;
+  $("list").innerHTML = rows.length ? rows.map(({p,i})=>`
+    <div class="item">
+      <h3>${esc(p.title)}</h3>
+      <div class="tags"><span class="tag ${esc(p.type)}">${esc(p.type)}</span>${p.exam?`<span class="tag">${esc(p.exam)}</span>`:""}<span class="tag">${esc(p.subject)}</span></div>
+      <div class="prices"><b>${money(p.price)}</b>${p.old>p.price?`<s>${money(p.old)}</s>`:""}</div>
+      <div class="link">${esc(p.link)}</div>
+      <div class="row">
+        <button class="btn sm green" data-a="edit" data-i="${i}" type="button">Edit</button>
+        <button class="btn sm" data-a="dup" data-i="${i}" type="button">Duplicate</button>
+        <button class="btn sm" data-a="up" data-i="${i}" type="button" aria-label="Move up">&uarr;</button>
+        <button class="btn sm" data-a="down" data-i="${i}" type="button" aria-label="Move down">&darr;</button>
+        <button class="btn sm red" data-a="del" data-i="${i}" type="button">Delete</button>
+      </div>
+    </div>`).join("") : `<p class="empty">No products match. Tap Add product to create one.</p>`;
+  $("subjects").innerHTML = [...new Set(data.products.map(p=>p.subject))].map(s=>`<option value="${esc(s)}">`).join("");
+  renderStatus();
+}
+$("q").addEventListener("input",render); $("ft").addEventListener("change",render);
+
+$("list").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-a]"); if(!b) return;
+  const i = +b.dataset.i, a = b.dataset.a, arr = data.products;
+  if(a==="edit") openForm(i);
+  else if(a==="dup"){ const c=clone(arr[i]); c.title+=" (copy)"; c.id=uniqueId(c.id+"-copy"); arr.splice(i+1,0,c); persist(); render(); toast("Duplicated. Tap Edit on the copy."); }
+  else if(a==="del"){ if(confirm(`Delete "${arr[i].title}"?`)){ arr.splice(i,1); persist(); render(); toast("Deleted"); } }
+  else if(a==="up" && i>0){ [arr[i-1],arr[i]]=[arr[i],arr[i-1]]; persist(); render(); }
+  else if(a==="down" && i<arr.length-1){ [arr[i+1],arr[i]]=[arr[i],arr[i+1]]; persist(); render(); }
+});
+
+/* ---------- product form ---------- */
+const F = {title:$("fTitle"),type:$("fType"),exam:$("fExam"),sub:$("fSub"),price:$("fPrice"),old:$("fOld"),pages:$("fPages"),link:$("fLink"),id:$("fId"),image:$("fImage")};
+function discText(){
+  const p=+F.price.value, o=+F.old.value;
+  $("disc").textContent = o>p && p>0 ? `Shows as Save ${Math.round((1-p/o)*100)}%` : (o && o<=p ? "Old price is not higher than the price, so no discount will show." : "");
+}
+F.price.addEventListener("input",discText); F.old.addEventListener("input",discText);
+F.type.addEventListener("change",()=>{ if(F.type.value==="ebook") F.exam.value=""; });
+F.id.addEventListener("input",()=>$("idEx").textContent=F.id.value||"id");
+F.title.addEventListener("input",()=>{ if(editing===null && !F.id.dataset.touched){ F.id.value=slug(F.title.value); $("idEx").textContent=F.id.value; } });
+F.id.addEventListener("change",()=>F.id.dataset.touched="1");
+
+function showImg(){
+  const v = F.image.value.trim(), el = $("imgPrev");
+  const src = /^https?:\/\//i.test(v) ? v : (v && siteBase ? siteBase + "/" + v.replace(/^\//,"") : "");
+  if(!src){ el.style.display="none"; return; }
+  el.onerror = ()=>{ el.style.display="none"; };
+  el.onload = ()=>{ el.style.display="block"; };
+  el.src = src;
+}
+F.image.addEventListener("input", showImg);
+
+function openForm(i){
+  editing = i; $("err").textContent=""; delete F.id.dataset.touched;
+  const p = i===null ? {title:"",type:"exam",exam:"JAMB",subject:"",price:"",old:"",pages:"Questions, answers and explanations",link:(data.store||"")+"/",id:""} : data.products[i];
+  $("dTitle").textContent = i===null ? "Add product" : "Edit product";
+  F.title.value=p.title; F.type.value=p.type; F.exam.value=p.exam; F.sub.value=p.subject; F.price.value=p.price; F.old.value=p.old;
+  F.pages.value=p.pages; F.image.value=p.image||""; showImg(); F.link.value=p.link; F.id.value=p.id; $("idEx").textContent=p.id||"id";
+  if(i!==null) F.id.dataset.touched="1";
+  discText(); $("dlg").showModal();
+}
+$("add").onclick = ()=>openForm(null);
+$("cancel").onclick = ()=>$("dlg").close();
+$("save").onclick = ()=>{
+  const p = {
+    id: slug(F.id.value||F.title.value), type:F.type.value, exam:F.exam.value, subject:F.sub.value.trim(),
+    title:F.title.value.trim(), old:+F.old.value||+F.price.value, price:+F.price.value, pages:F.pages.value.trim(), link:F.link.value.trim(), image:F.image.value.trim()
+  };
+  let err = "";
+  if(!p.title) err="Add a title.";
+  else if(!p.subject) err="Add a subject or category.";
+  else if(!(p.price>0)) err="Add a price above zero.";
+  else if(!/^https?:\/\//i.test(p.link)) err="The Selar link must start with https://";
+  if(err){ $("err").textContent=err; return; }
+  if(!p.image) delete p.image;
+  p.id = uniqueId(p.id, editing);
+  if(editing===null) data.products.unshift(p); else data.products[editing]=p;
+  persist(); render(); $("dlg").close(); toast(editing===null ? "Product added. Tap Publish changes to go live." : "Product updated. Tap Publish changes to go live.");
+};
+
+/* ---------- bulk add ---------- */
+$("bulk").onclick = ()=>{ $("bErr").textContent=""; $("bdlg").showModal(); };
+$("bCancel").onclick = ()=>$("bdlg").close();
+$("bGo").onclick = ()=>{
+  const lines = $("bText").value.split("\n").map(l=>l.trim()).filter(Boolean);
+  const added=[], bad=[];
+  lines.forEach((l,n)=>{
+    const c = l.split("|").map(x=>x.trim());
+    const [title,type,exam,subject,price,old,link] = c;
+    const t = (type||"").toLowerCase();
+    if(c.length<7 || !title || !["exam","bundle","ebook"].includes(t) || !(+price>0) || !/^https?:\/\//i.test(link||"") || !subject){ bad.push(n+1); return; }
+    const p = {id:uniqueId(slug(title)), type:t, exam:(exam||"").toUpperCase(), subject, title, old:+old>0?+old:+price, price:+price, pages:t==="ebook"?"Ebook":"Questions, answers and explanations", link};
+    data.products.push(p); added.push(p);
+  });
+  if(bad.length){ $("bErr").textContent = `Check line${bad.length>1?"s":""} ${bad.join(", ")}. Each needs 7 parts, a valid type, a price and an https link.`; }
+  if(added.length){ persist(); render(); toast(`${added.length} added. Tap Publish changes to go live.`); if(!bad.length){ $("bText").value=""; $("bdlg").close(); } else { $("bText").value = lines.filter((_,n)=>bad.includes(n+1)).join("\n"); } }
+};
+
+/* ---------- backup, import, discard ---------- */
+$("backup").onclick = ()=>{
+  const text = "/* Backup made by Scorely Admin. Also works as the fallback products.js. */\nwindow.SCORELY = " + JSON.stringify(core(data),null,2) + ";\n";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text],{type:"text/javascript"})); a.download = "products.js";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Backup downloaded");
+};
+$("imp").onclick = ()=>$("file").click();
+$("file").addEventListener("change",async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const txt = await f.text();
+    const j = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}")+1));
+    if(!Array.isArray(j.products)) throw new Error("no products");
+    data = core(j); persist(); loadSettings(); render(); toast(`Imported ${j.products.length} products. Tap Publish changes to go live.`);
+  }catch(err){ toast("That file could not be read. Use a backup from this admin."); }
+  e.target.value="";
+});
+$("reset").onclick = ()=>{
+  if(confirm("Discard your draft and go back to what is live?")){
+    try{ localStorage.removeItem(draftKey); }catch(e){}
+    data = clone(published); loadSettings(); render(); toast("Draft discarded");
+  }
+};
+</script>
+</body>
+</html>
